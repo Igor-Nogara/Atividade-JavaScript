@@ -26,6 +26,10 @@ const -> constante,
         O comando não permite isso.
 
 -> .innerHTML: lê ou altera um conteúdo html
+
+
+
+
 */
 
 
@@ -35,14 +39,49 @@ const lista_tarefas = document.querySelector(".task-list");
 const formulario = document.querySelector(".task-form");
 const mensagem = document.querySelector(".form-hint");
 
+const chave_storage = "tarefasMaster";
+const dadosSalvos = localStorage.getItem(chave_storage);
+let tarefas;
 
-const progresso = document.querySelector(".progress-copy");
-progresso.innerHTML = `<span>PROGRESSO DE HOJE</span><strong>00 <i>/ 00</i></strong>`;
+if (dadosSalvos === null){
+        tarefas = [];
+    }
+    else{
+        tarefas = JSON.parse(dadosSalvos);
+    }
 
+    //verifica se há alguma tarefa cadastrada ja
 
+function salvarTarefas(){
+    localStorage.setItem(chave_storage, JSON.stringify(tarefas))
+}
 
-formulario.addEventListener("submit", (adicionar_tarefa) => {
-    adicionar_tarefa.preventDefault();
+function desenharTarefas(){
+    lista_tarefas.innerHTML = "";
+
+    tarefas.forEach(tarefa => {
+        const linha = document.createElement("label");
+        linha.classList.add("task-row");
+
+        linha.innerHTML = `
+        <input class="task-toggle" id="" type="checkbox">
+        <span class="task-check" aria-hidden="true"></span>
+        <span class="task-info"><span class="task-title"></span>
+        <span class="task-subtitle"></span></span>
+        <span class="task-category category-plan"></span>
+        <span class="task-arrow" aria-hidden="true">↗</span>
+    `;
+
+    linha.querySelector(".task-title").textContent = tarefa.titulo;
+
+    lista_tarefas.append(linha);
+    });    
+}
+
+desenharTarefas();
+
+formulario.addEventListener("submit", (evento) => {
+    evento.preventDefault();
 
     const titulo = campo_tarefa.value.trim();
 
@@ -52,25 +91,23 @@ formulario.addEventListener("submit", (adicionar_tarefa) => {
         mensagem.innerHTML = "Escreva algo válido!";
         campo_tarefa.focus()
         return;
+    }else{
+        mensagem.textContent = "Tarefa adicionada com sucesso.";
     }
     
 
-    const label = document.createElement("label");
-    label.classList.add("task-row");
+    tarefas.push({
+        titulo: titulo
+    })
+    
+    salvarTarefas();
+    desenharTarefas();
+    formulario.reset();
 
-    label.innerHTML = `
-        <input class="task-toggle" id="" type="checkbox">
-        <span class="task-check" aria-hidden="true"></span>
-        <span class="task-info"><span class="task-title"></span>
-        <span class="task-subtitle"></span></span>
-        <span class="task-category category-plan"></span>
-        <span class="task-arrow" aria-hidden="true">↗</span>
-    `;
-
-    label.querySelector(".task-title").textContent = titulo;
+    
     
 
-    lista_tarefas.append(label);
+    
     
 
 }
