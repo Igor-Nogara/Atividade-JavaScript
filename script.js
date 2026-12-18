@@ -32,31 +32,31 @@ const -> constante,
 
 */
 
-
-
 const campo_tarefa = document.getElementById("nova-tarefa-input");
 const lista_tarefas = document.querySelector(".task-list");
 const formulario = document.querySelector(".task-form");
 const mensagem = document.querySelector(".form-hint");
+const progresso = document.querySelector(".progress-copy");
+const lista_hoje = document.getElementById("task-list-title");
 
 const chave_storage = "tarefasMaster";
 const dadosSalvos = localStorage.getItem(chave_storage);
 let tarefas;
+let tarefasConcluidas = 0;
 
-if (dadosSalvos === null){
-        tarefas = [];
-    }
-    else{
-        tarefas = JSON.parse(dadosSalvos);
-    }
+if (dadosSalvos === null) {
+    tarefas = [];
+}
+else {
+    tarefas = JSON.parse(dadosSalvos);
+}
 
-    //verifica se há alguma tarefa cadastrada ja
-
-function salvarTarefas(){
+//verifica se há alguma tarefa cadastrada ja
+function salvarTarefas() {
     localStorage.setItem(chave_storage, JSON.stringify(tarefas))
 }
 
-function desenharTarefas(){
+function desenharTarefas() {
     lista_tarefas.innerHTML = "";
 
     tarefas.forEach(tarefa => {
@@ -72,12 +72,41 @@ function desenharTarefas(){
         <span class="task-arrow" aria-hidden="true">↗</span>
     `;
 
-    linha.querySelector(".task-title").textContent = tarefa.titulo;
+        const checkbox = linha.querySelector(".task-toggle");
+        const concluido = linha.querySelector(".task-category");
 
-    lista_tarefas.append(linha);
-    });    
+        if (tarefa.concluida === true){
+            concluido.innerHTML = "Concluido";
+        }else{
+            concluido.innerHTML = "A ser feito"
+        }
+
+        checkbox.checked = tarefa.concluida;
+
+        checkbox.addEventListener("change", () => {
+            tarefa.concluida = checkbox.checked;
+            salvarTarefas();
+            window.location.reload();
+        });
+
+        linha.querySelector(".task-title").textContent = tarefa.titulo;
+
+
+        lista_tarefas.append(linha);
+    });
 }
 
+function mostrarProgresso() {
+    tarefas.forEach(tarefa => {
+        if (tarefa.concluida === true){
+            tarefasConcluidas += 1;
+        }
+    })
+    progresso.innerHTML = `<span>PROGRESSO DE HOJE</span><strong>${tarefasConcluidas} <i>/ ${tarefas.length}</i></strong>`
+    lista_hoje.innerHTML = `Sua lista de hoje <span class="task-total">${tarefas.length}</span>`;
+}
+
+mostrarProgresso();
 desenharTarefas();
 
 formulario.addEventListener("submit", (evento) => {
@@ -85,30 +114,34 @@ formulario.addEventListener("submit", (evento) => {
 
     const titulo = campo_tarefa.value.trim();
 
-    if (!titulo){
+    if (!titulo) {
         mensagem.style.color = "#dc143c";
         mensagem.style.fontWeight = "bold";
         mensagem.innerHTML = "Escreva algo válido!";
         campo_tarefa.focus()
         return;
-    }else{
+    } else {
+        mensagem.style.color = "#228b22";
+        mensagem.style.fontWeight = "";
         mensagem.textContent = "Tarefa adicionada com sucesso.";
     }
-    
+
 
     tarefas.push({
-        titulo: titulo
+        titulo: titulo,
+        concluida: false
     })
-    
+
     salvarTarefas();
     desenharTarefas();
     formulario.reset();
+    mostrarProgresso();
 
-    
-    
 
-    
-    
+
+
+
+
 
 }
 )
